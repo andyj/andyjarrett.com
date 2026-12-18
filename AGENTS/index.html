@@ -1,0 +1,13 @@
+<h1>Repository Guidelines</h1>
+<h2>Project Structure &amp; Module Organization</h2>
+<p>Eleventy 3 powers the site; templates live in <code>_includes/</code> and posts reside in <code>posts/YYYY/*.html</code> with YAML front matter. Shared data sits in <code>_data/</code>, and raw assets go to <code>public/</code> for pass-through copying. Eleventy writes <code>_site/</code> on build—treat it as disposable output—while helper scripts like <code>_copyfiles.js</code> and <code>push2live.sh</code> stay in the repo root.</p>
+<h2>Build, Test, and Development Commands</h2>
+<p>Run <code>npm install</code> once for dependencies. <code>npm run start</code> serves Eleventy with live reload at http://localhost:8080. <code>npm run build</code> produces the static site in <code>_site/</code>; run it before committing or deploying. <code>npm run deploy</code> and <code>npm run all</code> execute server-side workflows—use them only when you intend to push live.</p>
+<h2>Coding Style &amp; Naming Conventions</h2>
+<p>Write content in HTML or Nunjucks, keep filenames kebab-case within the correct year folder, and prefer semantic markup. Indent with two spaces and break long attribute lists onto new lines for readability. Front matter stays double-quoted with ISO-8601 datetimes (e.g. <code>&quot;2023-07-24T10:49&quot;</code>); reuse Eleventy filters and shortcodes instead of inline logic.</p>
+<h2>Testing Guidelines</h2>
+<p>There is no automated test suite, so Eleventy build output is the main safety net. Always run <code>npm run build</code> before opening a PR, and use <code>npm run start</code> to spot-check templates or <code>_data</code> changes. Share generated <code>_site/</code> pages or screenshots when content changes warrant reviewer context.</p>
+<h2>Commit &amp; Pull Request Guidelines</h2>
+<p>Commit messages stay short, present-tense, and lower-case (<code>removed html minifier</code>, <code>new links</code>). Keep each commit focused, and document any side effects from script or config updates. Pull requests should summarise scope, link related issues, note build results, and include screenshots for visual changes.</p>
+<h2>Security &amp; Configuration Tips</h2>
+<p>Use <code>docker-compose.local.yml</code> for local overrides and keep secrets in environment variables. Scripts like <code>push2live.sh</code> assume SSH deployment; parameterise hosts instead of hardcoding credentials. Store downloadable assets in <code>public/</code> so drafts remain outside the published tree.</p>

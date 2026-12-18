@@ -1,55 +1,45 @@
 (() => {
   'use strict';
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+  const validThemes = ['light', 'dark', 'auto'];
+  let selected = 'light';
+  let lastGiscusTheme;
+  let giscusReady = false;
+  try {
+    const stored = localStorage.getItem('theme');
+    if (validThemes.includes(stored)) selected = stored;
+  } catch { /* Appearance still works when browser storage is unavailable. */ }
 
-  // Add 'active' class to the currently selected theme button
-  const showActiveTheme = (theme) => {
-    document.querySelectorAll('[data-bs-theme-value]').forEach((element) => {
-      console.log(element.getAttribute('data-bs-theme-value'))
-      if (element.getAttribute('data-bs-theme-value') === theme) {
-        element.classList.add('active');
-      } else {
-        element.classList.remove('active');
-      }
+  const applyTheme = () => {
+    const resolved = selected === 'auto' ? (system.matches ? 'dark' : 'light') : selected;
+    document.documentElement.setAttribute('data-bs-theme', resolved);
+    document.querySelectorAll('[data-bs-theme-value]').forEach(button => {
+      const active = button.dataset.bsThemeValue === selected;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
     });
+    const frame = document.querySelector('.giscus-frame');
+    if (frame && giscusReady && lastGiscusTheme !== resolved) {
+      frame.contentWindow.postMessage({ giscus: { setConfig: { theme: resolved } } }, 'https://giscus.app');
+      lastGiscusTheme = resolved;
+    }
+    const giscusScript = document.querySelector('script[data-repo="andyj/andyjarrett.com"]');
+    if (giscusScript) giscusScript.dataset.theme = resolved;
   };
 
-  // Your existing theme toggle logic
-  const getStoredTheme = () => localStorage.getItem('theme');
-  const setStoredTheme = (theme) => localStorage.setItem('theme', theme);
-
-  const getPreferredTheme = () => {
-    const storedTheme = getStoredTheme();
-    if (storedTheme) {
-      return storedTheme;
-    }
-
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  };
-
-  const setTheme = (theme) => {
-    if (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      document.documentElement.setAttribute('data-bs-theme', 'dark');
-    } else {
-      document.documentElement.setAttribute('data-bs-theme', theme);
-    }
-  };
-
-  setTheme(getPreferredTheme());
-  showActiveTheme(getStoredTheme() || 'auto');
-
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    const storedTheme = getStoredTheme();
-    if (storedTheme !== 'light' && storedTheme !== 'dark') {
-      setTheme(getPreferredTheme());
-    }
+  applyTheme();
+  document.querySelectorAll('[data-bs-theme-value]').forEach(button => {
+    button.addEventListener('click', () => {
+      selected = button.dataset.bsThemeValue;
+      try { localStorage.setItem('theme', selected); } catch { /* Keep this session's selection. */ }
+      applyTheme();
+    });
   });
-
-  document.querySelectorAll('[data-bs-theme-value]').forEach((toggle) => {
-    toggle.addEventListener('click', () => {
-      const theme = toggle.getAttribute('data-bs-theme-value');
-      setStoredTheme(theme);
-      setTheme(theme);
-      showActiveTheme(theme);
-    });
+  system.addEventListener('change', () => { if (selected === 'auto') applyTheme(); });
+  window.addEventListener('message', event => {
+    if (event.origin === 'https://giscus.app' && event.data?.giscus) {
+      giscusReady = true;
+      applyTheme();
+    }
   });
 })();

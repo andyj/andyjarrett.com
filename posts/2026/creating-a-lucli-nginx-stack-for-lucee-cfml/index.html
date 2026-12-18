@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+<meta name="description" content="How I wired LuCLI, Lucee, and Nginx together with Docker Compose, complete with a simple CFML playground and docs.">
+<meta name="author" content="Andy Jarrett">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creating a LuCLI + Nginx Stack for Lucee CFML</title>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Creating a LuCLI + Nginx Stack for Lucee CFML">
+<meta name="twitter:description" content="How I wired LuCLI, Lucee, and Nginx together with Docker Compose, complete with a simple CFML playground and docs.">
+<meta name="twitter:creator" content="@andyj" />
+<meta property="og:title" content="Creating a LuCLI + Nginx Stack for Lucee CFML">
+<meta property="og:description" content="How I wired LuCLI, Lucee, and Nginx together with Docker Compose, complete with a simple CFML playground and docs.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.andyjarrett.com/posts/2026/creating-a-lucli-nginx-stack-for-lucee-cfml/">
+<meta property="og:image" content="https://www.andyjarrett.com/public/blogimage/michiel-leunens-fBB7FeS4Xas-unsplash.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://www.andyjarrett.com/posts/2026/creating-a-lucli-nginx-stack-for-lucee-cfml/">
+<link rel="icon" href="/public/img/AJ_ICON.png" type="image/x-icon">
+<link rel="alternate" type="application/rss+xml" title="RSS" href="https://www.andyjarrett.com/feed.xml"/>
+<link rel="alternate" type="application/rss+xml" title="RSS" href="https://feeds.feedburner.com/andyj"/>
+<link rel="sitemap" href="https://www.andyjarrett.com/sitemap.xml" type="application/xml" />
+<meta name="theme-color" content="#172b35">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="/public/css/bootstrap.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css">
+<link rel="stylesheet" href="/public/prismjs/prism.css">
+<link rel="stylesheet" href="/public/css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.0.1/dist/cookieconsent.css" media="print" onload="this.media='all'">
+<script defer src="/public/js/toggle.js"></script>
+
+  <script defer src="https://unpkg.com/htmx.org@2.0.2" integrity="sha384-Y7hw+L/jvKeWIRRkqWYfPcvVxHzVzn5REgzbawhxAuQGwX1XWe70vji+VSeHOThJ" crossorigin="anonymous"></script>
+  
+  
+  
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Creating a LuCLI + Nginx Stack for Lucee CFML",
+    "description": "How I wired LuCLI, Lucee, and Nginx together with Docker Compose, complete with a simple CFML playground and docs.",
+    "url": "https://www.andyjarrett.com/posts/2026/creating-a-lucli-nginx-stack-for-lucee-cfml/",
+    "image": "https://www.andyjarrett.com/public/blogimage/michiel-leunens-fBB7FeS4Xas-unsplash.jpg",
+    "datePublished": "2026-01-06",
+    "dateModified": "2026-01-06",
+    "author": {
+      "@type": "Person",
+      "name": "Andy Jarrett",
+      "url": "https://www.andyjarrett.com/about"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Andy Jarrett",
+      "url": "https://www.andyjarrett.com"
+    }
+  }
+  </script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+  <div class="site-width header-inner">
+    <a class="site-brand" href="/" aria-label="Andy Jarrett — home">
+      <span class="monogram">aj<span>.</span></span>
+      <span class="brand-name">Andy Jarrett</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/">Writing</a>
+      <a href="/all/">Archive</a>
+      <a href="/about/">About</a>
+      <a class="nav-connect" href="/linktree/">Find me <i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>
+    </nav>
+  </div>
+</header>
+
+  <main id="main-content" class="article-main" tabindex="-1">
+    <header class="page-heading article-heading">
+      <div class="site-width">
+        <a class="article-back" href="/all/"><i class="ri-arrow-left-line" aria-hidden="true"></i> Back to the notebook</a>
+        <div class="article-meta"><span class="eyebrow">Notes from the keyboard</span><span aria-hidden="true">/</span><time datetime="2026-01-06">06 Jan 2026</time></div>
+        <h1>Creating a LuCLI + Nginx Stack for Lucee CFML</h1>
+        <a class="article-byline" href="/about/"><img class="img-fluid" loading="eager" src="/public/img/andy-jarrett-portrait.png" alt="" width="32" height="32"> By Andy Jarrett</a>
+      </div>
+    </header>
+    <div class="site-width reading-layout">
+      <article class="reading-column">
+        <div class="article-content">
+
+<div class="image-container my-2">
+  <img loading="lazy" decoding="async" src="/public/blogimage/michiel-leunens-fBB7FeS4Xas-unsplash.jpg" alt="Laptop running LuCLI" class="img-fluid">
+</div>
+<div class="text-end">
+  <sup>
+    <cite>Photo by <a href="https://unsplash.com/@leunesmedia?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText" target="_blank" rel="noopener noreferrer">Michiel Leunens</a> on <a href="https://unsplash.com/photos/white-ceramic-cup-on-silver-coffee-maker-fBB7FeS4Xas?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText" target="_blank" rel="noopener noreferrer">Unsplash</a></cite>
+  </sup>
+</div>
+
+<div class="alert alert-secondary my-3" role="alert">
+  <strong>TL;DR</strong> I wanted a repeatable CFML sandbox where LuCLI runs Lucee inside a container, with Nginx sat in front for static files and proxying.
+  <div class="mt-2">
+    <pre class="mb-0"><code class="language-bash">curl -L -o lucli.jar https://github.com/cybersonic/LuCLI/releases/latest/download/lucli.jar
+docker compose up --build -d
+open http://localhost:8080</code></pre>
+  </div>
+  <hr>
+      <a href="https://github.com/andyj/lucli-docker-nginx-starter" class="btn btn-sm btn-secondary" target="_blank" rel="noopener noreferrer">
+    <i class="ri-github-fill"></i>
+    View at github.com/andyj/lucli-docker-nginx-starter
+  </a>
+</div>
+
+<h1>Creating a LuCLI + Nginx Stack for Lucee CFML</h1>
+
+<p>I spent the last couple of evenings turning a simple Lucee CFML template into a Dockerised sandbox powered by <a href="https://lucli.dev/" target="_blank" rel="noopener noreferrer">LuCLI</a>. The goal was to run <code>lucli.jar</code> inside a container that behaves like the CLI, hide it behind Nginx, and expose a tiny CFML demo site with scope dumps.</p>
+
+<h2>Why LuCLI?</h2>
+<p>LuCLI (pronounced “Lucee-EL-EYE”) gives me a terminal friendly way to start Lucee servers, run CFML snippets, and manage local dev environments. Instead of relying on a prebuilt Lucee image, I wanted Docker to build on top of the exact CLI JAR so I can track its behaviour and swap versions easily.</p>
+
+<h2>Step 1 – Wire up Docker Compose</h2>
+<p>I created two services in <code>docker-compose.yml</code>:</p>
+<ol>
+  <li><strong>lucee</strong>: Builds from <code>docker/lucli/Dockerfile</code>, copies in <code>lucli.jar</code>, and runs <code>java -jar lucli.jar server run --port 8080 --webroot /var/www</code>.</li>
+  <li><strong>nginx</strong>: Uses Alpine Nginx, mounts the same <code>www/</code> directory, and proxies CFML requests to <code>lucee:8080</code> while serving static files directly.</li>
+</ol>
+<p>The compose file exposes port 8080 on the host, so <code>http://localhost:8080</code> shows whatever the Lucee instance renders.</p>
+
+<h2>Step 2 – Handle the JAR</h2>
+<p>Because GitHub releases sometimes block direct downloads during Docker builds, the Dockerfile now copies the locally downloaded <code>lucli.jar</code> by default. If I need a different version, I can run <code>docker compose build --build-arg LUCLI_JAR_URL=https://… lucee</code> and it will fetch the JAR during build.</p>
+
+<h2>Step 3 – Add a CFML Playground</h2>
+<p>Inside <code>www/</code> I added:</p>
+<ul>
+  <li><code>Application.cfc</code> – Minimal bootstrap, tracks when the app started.</li>
+  <li><code>index.cfm</code> – A landing page with navigation that loads the other templates into an iframe.</li>
+  <li><code>hello.cfm</code> – Classic “Hello, World!” rendered by Lucee.</li>
+  <li><code>cgi.cfm</code> &amp; <code>server.cfm</code> – Each page dumps the respective scope so I can confirm requests are flowing through Nginx correctly.</li>
+</ul>
+<p>The iframe trick keeps the navigation anchored while I poke at each scope. Setting its height with <code>calc(100vh - 200px)</code> makes the dumps readable without scrolling the whole page.</p>
+
+<h2>Step 4 – Document Everything</h2>
+<p>To make the setup reproducible, I refreshed <code>README.md</code> with:</p>
+<ul>
+  <li>Direct download instructions for <code>lucli.jar</code>.</li>
+  <li>Notes on running <code>java -jar lucli.jar server run --port 8080 --webroot ./www</code>.</li>
+  <li>Docker usage docs, including how to rebuild with a different JAR via <code>LUCLI_JAR_URL</code>.</li>
+</ul>
+<p>I also updated <code>docs/lucli.md</code> so future me knows the Docker image relies on the local JAR unless overridden.</p>
+
+<h2>Bonus – Cleaning Up the Repo</h2>
+<p>To keep git tidy, <code>.gitignore</code> now excludes the bulky artefacts: <code>lucli.jar</code>, the CLI’s <code>.lucli_home/</code>, temporary extraction directories, and <code>www/WEB-INF/</code>. I removed the previously tracked <code>WEB-INF</code> content so Lucee can recreate it on the fly without polluting commits.</p>
+
+<h2>Testing the Stack</h2>
+<p>Once the files were in place, the workflow boiled down to:</p>
+<pre><code class="language-bash">curl -L -o lucli.jar https://github.com/cybersonic/LuCLI/releases/latest/download/lucli.jar
+docker compose up --build -d
+docker compose logs -f</code></pre>
+<p>Hitting <code>http://localhost:8080</code> showed the iframe-driven index page, and each link rendered inside the frame exactly as expected. When I saw a 502, it was because my Nginx upstream was still pointing at an old internal port. Once I aligned the upstream with the port LuCLI was actually listening on, everything behaved.</p>
+
+<h2>What’s Next?</h2>
+<p>I now have a reproducible LuCLI sandbox for experimenting with CFML routing, URL rewriting, and future Lucee versions. From here I can add TLS termination, automated tests, or even ship this as a starter repo for other CFML devs who want to kick the tyres on LuCLI.</p>
+</div>
+        
+        <footer class="article-signoff">
+          <span class="eyebrow">Thanks for reading</span>
+          <p>Still learning. Still building.</p>
+          <span>If this helped, <a href="https://buymeacoffee.com/mailgw">you can buy me a coffee</a> or <a href="https://bsky.app/profile/andyjarrett.com">carry on the conversation on Bluesky</a>.</span>
+        </footer>
+        <section class="comments" id="comment" aria-labelledby="comments-title">
+          <h2 id="comments-title">Leave a note<span class="accent-dot">.</span></h2>
+          <script
+            src="https://giscus.app/client.js"
+            data-repo="andyj/andyjarrett.com"
+            data-repo-id="R_kgDOMjCDkQ"
+            data-category="Announcements"
+            data-category-id="DIC_kwDOMjCDkc4ChlfU"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="light"
+            data-lang="en"
+            crossorigin="anonymous"
+            async></script>
+        </section>
+        
+      </article>
+      <aside class="reading-aside" aria-label="About the author and more reading">
+        <div class="author-note">
+          <img class="img-fluid" loading="eager" src="/public/img/andy-jarrett-portrait.png" alt="Andy Jarrett" width="64" height="64">
+          <span class="eyebrow">Hello, I’m Andy</span>
+          <h2>A builder<br>at heart.</h2>
+          <p>Founder, developer, dad. Sharing what I learn along the way.</p>
+          <a class="text-link light-link" href="/linktree/">Let’s cross paths <i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>
+        </div>
+        <div class="more-reading">
+          <h2 class="eyebrow">More from the notebook</h2>
+          
+          
+            
+          
+            
+            <a href="/posts/2025/notes4me-your-local-only-meeting-notetaker-for-macos/">Notes4Me: Your Local-Only Meeting Notetaker for macOS<i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>
+            
+            
+          
+            
+            <a href="/posts/2025/learning_python_offline_with_a_pwa/">Learning Python Offline with a PWA<i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>
+            
+            
+          
+            
+            <a href="/posts/2025/provisioning-onedrive-for-microsoft-365-users-before-first-login/">Provisioning OneDrive for Microsoft365 Users Before First Login<i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>
+            
+            
+          
+            
+            <a href="/posts/2025/fixing-alpinejs-template-rendering-issues-when-your-second-tag-isnt-showing/">Fixing Alpine.js Template Rendering Issues When Your Second Tag Isn&#39;t Showing<i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>
+            
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+          <a class="text-link" href="/all/">The full archive <i class="ri-arrow-right-line" aria-hidden="true"></i></a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+  <div class="site-width footer-inner">
+    <div class="footer-signoff">
+      <a class="site-brand" href="/" aria-label="Andy Jarrett — home"><span class="monogram">aj<span>.</span></span></a>
+      <p>A builder at heart.<br><span>Good to have you here.</span></p>
+    </div>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="/linktree/">Find me online <i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>
+      <a href="/feed.xml">Subscribe via RSS <i class="ri-rss-line" aria-hidden="true"></i></a>
+      <a href="https://buymeacoffee.com/mailgw">Buy me a coffee <i class="ri-cup-line" aria-hidden="true"></i></a>
+    </nav>
+    <div class="footer-preferences">
+      <span class="eyebrow" id="appearance-label">Make yourself at home</span>
+      <div class="theme-switch" role="group" aria-labelledby="appearance-label">
+        <button type="button" data-bs-theme-value="light" aria-label="Light appearance" aria-pressed="false"><i class="ri-sun-line" aria-hidden="true"></i></button>
+        <button type="button" data-bs-theme-value="dark" aria-label="Dark appearance" aria-pressed="false"><i class="ri-moon-line" aria-hidden="true"></i></button>
+        <button type="button" data-bs-theme-value="auto" aria-label="Use system appearance" aria-pressed="false"><i class="ri-computer-line" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </div>
+  <div class="site-width footer-bottom"><span>© Andy Jarrett</span><span>Code. Develop. Create.</span></div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+<script defer src="/public/prismjs/prism.js"></script>
+
+</body>
+</html>

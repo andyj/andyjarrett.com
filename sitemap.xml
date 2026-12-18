@@ -6647,16 +6647,6 @@
         </url>
     
         <url>
-            <loc>https://www.andyjarrett.com/</loc>
-            <lastmod>2023-07-24T09:01:59.312Z</lastmod>
-        </url>
-    
-        <url>
-            <loc>https://www.andyjarrett.com/posts/</loc>
-            <lastmod>2023-07-24T09:01:59.382Z</lastmod>
-        </url>
-    
-        <url>
             <loc>https://www.andyjarrett.com/posts/2023/Converting-old-GHOST.db-blog-in-to-Markdown-files/</loc>
             <lastmod>2023-07-24T09:14:00.000Z</lastmod>
         </url>
@@ -6667,18 +6657,8 @@
         </url>
     
         <url>
-            <loc>https://www.andyjarrett.com/404.html</loc>
-            <lastmod>2023-07-24T21:12:14.353Z</lastmod>
-        </url>
-    
-        <url>
             <loc>https://www.andyjarrett.com/posts/2023/Accessing-HTTP-referrers-with-GoAccess/</loc>
             <lastmod>2023-08-07T12:45:00.000Z</lastmod>
-        </url>
-    
-        <url>
-            <loc>https://www.andyjarrett.com/linktree/</loc>
-            <lastmod>2023-08-07T12:56:13.531Z</lastmod>
         </url>
     
         <url>
@@ -6689,6 +6669,11 @@
         <url>
             <loc>https://www.andyjarrett.com/posts/2023/vscode-turbo-console-logs-for-sublime/</loc>
             <lastmod>2023-08-23T15:43:00.000Z</lastmod>
+        </url>
+    
+        <url>
+            <loc>https://www.andyjarrett.com/posts/</loc>
+            <lastmod>2023-08-28T23:30:00.000Z</lastmod>
         </url>
     
         <url>
@@ -6832,13 +6817,38 @@
         </url>
     
         <url>
-            <loc>https://www.andyjarrett.com/about/</loc>
-            <lastmod>2025-05-08T21:13:42.554Z</lastmod>
+            <loc>https://www.andyjarrett.com/posts/2025/learning_python_offline_with_a_pwa/</loc>
+            <lastmod>2025-05-17T07:01:00.000Z</lastmod>
         </url>
     
         <url>
-            <loc>https://www.andyjarrett.com/posts/2025/learning_python_offline_with_a_pwa/</loc>
-            <lastmod>2025-05-17T07:01:00.000Z</lastmod>
+            <loc>https://www.andyjarrett.com/AGENTS/</loc>
+            <lastmod>2025-11-01T00:20:38.047Z</lastmod>
+        </url>
+    
+        <url>
+            <loc>https://www.andyjarrett.com/linktree/</loc>
+            <lastmod>2025-11-01T00:38:00.657Z</lastmod>
+        </url>
+    
+        <url>
+            <loc>https://www.andyjarrett.com/posts/2025/notes4me-your-local-only-meeting-notetaker-for-macos/</loc>
+            <lastmod>2025-11-10T23:30:00.000Z</lastmod>
+        </url>
+    
+        <url>
+            <loc>https://www.andyjarrett.com/</loc>
+            <lastmod>2025-11-20T00:08:42.000Z</lastmod>
+        </url>
+    
+        <url>
+            <loc>https://www.andyjarrett.com/posts/2026/creating-a-lucli-nginx-stack-for-lucee-cfml/</loc>
+            <lastmod>2026-01-06T22:05:00.000Z</lastmod>
+        </url>
+    
+        <url>
+            <loc>https://www.andyjarrett.com/about/</loc>
+            <lastmod>2026-12-18T23:39:31.888Z</lastmod>
         </url>
     
 </urlset>
